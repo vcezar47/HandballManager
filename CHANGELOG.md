@@ -2,6 +2,31 @@
 
 Dated update history. Downloadable builds are on the [Releases](../../releases) page.
 
+## 5.3.0 — November 2026 · The 2026/27 season
+
+Everything since 5.0.0.
+
+* **A new season to start in**: 2026/27, with every squad as it began the season in September
+  2026 (new signings, promoted clubs, each league's new format), or stay in 2025/26
+* **Returning players are re-rated** from their real 2025/26 season
+* **Three saved line-ups** and a new line-up screen drawn on a court, which warns about injured
+  or departed players and suggests stand-ins
+* **European Portuguese**
+* **The play-off tab is a bracket**
+* **The Country Battle is now a monthly draft**: pick 16 players from deals of four cards, at
+  least 7 from your country, and take them on a six-match tour. Three attempts a month, your best
+  counts, and a country scores the average of its three best managers
+* **Weekly Challenge**: weeks can be scored on trophies, league weeks also count goals scored
+  and conceded, and past weeks have a tab of their own
+* **Better training facilities** help players grow further, and players get closer to their
+  potential
+* **Google sign-in** works on more phones, and says what to check when it fails
+* **Fixed**: the court froze after substituting the player with the ball; the change now waits
+  for the pass or shot
+* **Fixed**: seven players started a new career at two clubs at once
+* **Fixed**: a player on a pre-contract could be signed again and again, and renewing a new
+  signing straight away could cut the wage
+
 ## 5.0.0 — October 2026 · Online: the Weekly Challenge and the Country Battle
 
 * **An online profile**, if you want one: sign in with Google for a username, a picture, your
