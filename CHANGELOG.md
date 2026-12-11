@@ -2,6 +2,22 @@
 
 Dated update history. Downloadable builds are on the [Releases](../../releases) page.
 
+## 6.0.0 — December 2026 · Men's handball
+
+Everything since 5.3.0.
+
+* **Men's handball**: 295 men's clubs in 23 countries with their 2026/27 squads, plus the men's
+  EHF Champions League, European League and European Cup
+* **One world, both genders**: start a career with men's clubs, women's clubs or both, with a
+  women's/men's switch in league selection and a club showcase
+* **Squads re-levelled** on this season's real league and European results, and lowered overall
+  so a 90+ player really is world class (the monthly Country Battle draft is unchanged)
+* **Harder transfers**: clubs name their price and can refuse, and bigger clubs approach managers
+  who do well
+* **New intro films** for the Champions League, European League and European Cup
+* **Fixed**: the women's/men's switch lost its highlight after one tap, and the bottom menu could
+  shift to the right after a match
+
 ## 5.3.0 — November 2026 · The 2026/27 season
 
 Everything since 5.0.0.
