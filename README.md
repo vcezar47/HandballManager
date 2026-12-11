@@ -1,9 +1,9 @@
 # Handball Manager <img src="HandballManager/Assets/gamelogo/colorpng.png" height="30">
 
-A women's handball management simulation for Android, live on Google Play. Twenty-three
-countries' leagues and three European competitions run inside one world model — every club in
-every country plays its own season, whether or not the player ever looks at it — and the
-player's own matches are played live by an agent-based 2D match engine. Since 5.0 there is an
+A handball management simulation for Android, women's and men's, live on Google Play.
+Twenty-three countries' leagues and three European competitions for each gender run inside one
+world model — every club in every country plays its own season, whether or not the player ever
+looks at it — and the player's own matches are played live by an agent-based 2D match engine. Since 5.0 there is an
 online side too: a weekly challenge and a monthly country battle, where every score is the
 server's own replay of the player's career.
 
@@ -99,6 +99,10 @@ Three problems that took the most work:
   country goes into turning that class of bug into a test that fails loudly instead.
 - **European qualification has to stay exact.** Three competitions, each with its own
   three-season coefficient ranking, however those rankings move and however many countries exist.
+  (That is the women's Champions League. The men's has twenty-four places: ten guaranteed to the
+  top ten countries' champions, the European League's holders, five outside upgrades and up to
+  three more per top-ten country by club reputation, and its coefficients screen shows the
+  places as a projection from today's reputations rather than a fixed table.)
   The Champions League is sixteen: nine guaranteed places, an incentive place for the European
   League's leading country, and upgrades walked back down the ranking. The European League takes
   banded places (four, three, two or one by rank) into a field of 28 to 52, and the field size
@@ -150,7 +154,9 @@ women's handball: about 57 goals a match, nine-metre shots going in about two ti
 keepers saving a third of what reaches them, and the same home-points share at every gap in squad
 strength. It only matched that curve once each match had its own day form; without it, the
 stronger side won too reliably. The anchors are pinned by a test that fails when a tuning change
-drifts them.
+drifts them. Since 6.0 a second test does the same for the men's game, one league at a time: it
+plays each men's league's seed and holds its goals a match, margin, home-win share, home
+edge in goals and the spread of club goal differences to that league's real figures.
 
 The engine's full source — about 10,100 lines, the simulation, the court renderer and its tests —
 is in [`engine2d/`](engine2d/), with a reading guide.
@@ -256,6 +262,10 @@ iteration loop.
 head coaches, assembled from twenty-three countries' federations plus the EHF. Very little of it was
 offered as a download; most came out of undocumented JSON behind Angular and Vue front ends,
 JavaScript object literals that are not quite JSON, and base64 PDF match reports.
+
+Since 6.0 the men's game adds 295 clubs in the same twenty-three countries, built the same way
+and then re-levelled on real 2026/27 European results and, where the season has produced them,
+league tables, with every league's own quirks (Germany's 34 Saturdays, Croatia's two groups, Portugal's split) as data.
 
 Fetching it is the easy half. Federation sites drift to the current season while the game is
 pinned to 2025/26; one public table was two seasons stale with nothing on the page saying so;
@@ -380,6 +390,15 @@ and every season now ends with a card to save or share. The Weekly Challenge run
 Saturday, the same club and scenario for everyone, with Sunday for the results; the Country
 Battle turns a career's European results into points for the player's nation. All 50
 achievements are on Google Play Games, and days simulate about twice as fast.
+
+6.0 brings men's handball: 295 men's clubs in twenty-three countries with their 2026/27 squads, and
+the men's Champions League, European League and European Cup. A career can start with men's clubs,
+women's clubs or both, with a switch in league selection and a club showcase, and a manager can
+move between the two. Squads were re-levelled on the season's real league and European results and
+then lowered overall, so a rating of 90 or more means a world-class player. The release also
+raises the game's logic version, which makes transfers harder: clubs name their price and can
+refuse, and bigger clubs approach managers who do well. The online modes stay women's only, and
+the server still replays older phones' careers with the earlier rules.
 Version history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## License & copyright
