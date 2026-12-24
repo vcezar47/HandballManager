@@ -1,95 +1,168 @@
 # Handball Manager <img src="HandballManager/Assets/gamelogo/colorpng.png" height="30">
 
-A handball management simulation for Android, women's and men's, live on Google Play.
-Twenty-three countries' leagues and three European competitions for each gender run inside one
-world model — every club in every country plays its own season, whether or not the player ever
-looks at it — and the player's own matches are played live by an agent-based 2D match engine. Since 5.0 there is an
-online side too: a weekly challenge and a monthly country battle, where every score is the
-server's own replay of the player's career.
+A handball management game for Android, women's and men's, live on Google Play. You run a club:
+squad, tactics, transfers, contracts, money and the arena it plays in. Every other club in
+twenty-four countries plays its own season around you, with three European competitions for the
+women and three for the men, and your own matches are played live on a 2D court.
 
-Built solo, end to end: the world simulation, the 2D match engine, persistence, the front ends,
-the server, the test suite, the data collection, and the store release.
+Built solo, end to end: the world simulation, the 2D match engine, the app, the server, the test
+suite, the data collection and the store release.
 
 [**Google Play**](https://play.google.com/store/apps/details?id=com.handballmanager.mobile) ·
-[Releases (APK / Windows)](../../releases) ·
+[Changelog](CHANGELOG.md) ·
+[Releases (APK)](../../releases) ·
 [Engineering notes](#engineering-notes) ·
 [The 2D engine's source](engine2d/) ·
-[Code samples](samples/)
+[Code samples](samples/) ·
+[Privacy policy](https://vcezar47.github.io/HandballManager/privacy-policy.html)
 
-> The game is closed source ahead of a commercial release. This repository holds the builds,
-> the write-ups, the full source of the 2D match engine to read in [`engine2d/`](engine2d/), and
-> two MIT-licensed extracts in [`samples/`](samples/). **The complete source is available to
-> reviewers on request** — get in touch through the email on the Google Play listing.
+The current version is **6.2.1** (December 2026). Google Play always has the newest one; the APKs
+under Releases can be older.
+
+> The game is closed source. This repository holds the builds, the write-ups, the full source of
+> the 2D match engine to read in [`engine2d/`](engine2d/), and two MIT-licensed extracts in
+> [`samples/`](samples/). **The complete source is available to reviewers on request**: get in
+> touch through the email on the Google Play listing.
 
 <p align="center">
   <img src="docs/media/match-goal.gif" width="900" alt="A European League night on the 2D court: Viborg HK build an attack and score against CSM Corona Brașov">
   <br>
-  <sub>A European League night on the 2D court, at normal speed: every player is an agent deciding ten times a second.</sub>
+  <sub>A European League night on the 2D court, at normal speed: every player is an agent deciding ten times a second. Recorded in 4.0; matches now have a TV-style scoreboard.</sub>
 </p>
 
 <table>
 <tr>
-<td align="center" width="33%"><img src="docs/media/home-european.jpg" width="260" alt="A European week: the whole app in the competition's colours"><br><sub>A European week: the whole app in the competition's colours</sub></td>
-<td align="center" width="33%"><img src="docs/media/league-table.jpg" width="260" alt="League table with the title and European places marked"><br><sub>League table with title, European and relegation places</sub></td>
-<td align="center" width="33%"><img src="docs/media/european-cup.jpg" width="260" alt="The EHF European Cup, two-legged from Round 2"><br><sub>The EHF European Cup, two-legged from Round 2</sub></td>
-</tr>
-<tr>
+<td align="center" width="33%"><img src="docs/media/home-european.jpg" width="260" alt="A Champions League week: the whole app in the competition's colours"><br><sub>A Champions League week: the whole app in the competition's colours</sub></td>
+<td align="center" width="33%"><img src="docs/media/european.jpg" width="260" alt="The EHF Men's Champions League groups"><br><sub>The EHF Men's Champions League groups</sub></td>
 <td align="center" width="33%"><img src="docs/media/coefficients.jpg" width="260" alt="EHF coefficient rankings deciding each country's places"><br><sub>EHF coefficient rankings deciding each country's places</sub></td>
-<td align="center" width="33%"><img src="docs/media/player.jpg" width="260" alt="Player profile: attributes, contract, buyout clause, transfer list"><br><sub>Player profile: attributes, contract, buyout clause, transfer list</sub></td>
-<td align="center" width="33%"><img src="docs/media/manager.jpg" width="260" alt="The manager career: licences, a wage and your own balance"><br><sub>The manager career: licences, a wage and your own balance</sub></td>
 </tr>
 <tr>
-<td align="center" width="33%"><img src="docs/media/league-picker.jpg" width="260" alt="23 countries' leagues to start a career in"><br><sub>23 countries' leagues to start a career in</sub></td>
+<td align="center" width="33%"><img src="docs/media/arena.jpg" width="260" alt="Your arena, stand by stand, with a new tier being built"><br><sub>Your arena, stand by stand, with a new tier being built</sub></td>
+<td align="center" width="33%"><img src="docs/media/ticket-prices.jpg" width="260" alt="Ticket prices, and what they do to the crowd"><br><sub>Ticket prices, and what they do to the crowd</sub></td>
+<td align="center" width="33%"><img src="docs/media/club-tab.jpg" width="260" alt="The Club tab: everything there is to run"><br><sub>The Club tab: everything there is to run</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="docs/media/league-picker.jpg" width="260" alt="Women's and men's leagues to start a career in"><br><sub>Women's and men's leagues to start a career in</sub></td>
 <td align="center" width="33%"><img src="docs/media/club-picker.jpg" width="260" alt="Every club with its hall, standing and honours"><br><sub>Every club with its hall, standing and honours</sub></td>
 <td align="center" width="33%"><img src="docs/media/club.jpg" width="260" alt="Club page: reputation, form and home arena"><br><sub>Club page: reputation, form and home arena</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="docs/media/squad.jpg" width="260" alt="The squad: ratings, condition, injuries"><br><sub>The squad: ratings, condition, injuries</sub></td>
+<td align="center" width="33%"><img src="docs/media/match-report.jpg" width="260" alt="A match report with the player of the match"><br><sub>A match report with the player of the match</sub></td>
+<td align="center" width="33%"><img src="docs/media/league-table.jpg" width="260" alt="League table with the European places marked"><br><sub>League table with the European places marked</sub></td>
 </tr>
 </table>
 
 ---
 
+## The game
+
+- **Women's and men's handball in one world.** Start with a women's club, a men's club or both, and
+  move between them as a manager. The 2026/27 season has 553 clubs and almost 11,000 players; the
+  women's game can also start in 2025/26.
+- **Real formats.** Each league plays its own play-offs, split tables, cups and super cups, and the
+  places in Europe follow each country's coefficient, which your results move.
+- **Matches you can watch or skip.** On the 2D court you change tempo, attack, defence and
+  aggression, make substitutions, call time-outs, pull the keeper for a seventh player and choose
+  who takes the seven-metres. Watch at up to 32×, follow as text, or go straight to the result.
+- **Your arena.** Add rows, a tier, family or premium seats, stand by stand; set the ticket prices;
+  when the hall can grow no more, build a new one and name it.
+- **Money with consequences.** Stars earn several times what an average player does and rich leagues
+  pay far more than small ones. Sponsors pay bonuses for trophies, and a club too deep in debt goes
+  into administration, which costs the manager the job.
+- **Transfers that push back.** Clubs name their price and can refuse, and bigger clubs come for a
+  manager who does well.
+- **A career of your own.** Coaching licences, a wage, a board that grades you every month, the
+  sack, a job market in every country, a trophy cabinet and 50 achievements.
+- **The rest of the club.** Line-ups, training, scouting, youth intake, morale, injuries, contracts,
+  facilities, sponsors and news.
+- **Cloud saves, if you want them.** Off until you turn them on; then your three career slots follow
+  you to another phone or tablet.
+- **Two online modes, if you want them.** The Weekly Challenge and the monthly Country Battle draft
+  ([how they work](#online-a-score-is-a-replay)). Everything else plays offline.
+
+In English, French, German, Spanish, Romanian, Danish and Portuguese. Free with ads; a one-time
+purchase removes them. The arenas and the realistic money are in careers started in 6.2 or later.
+
+<details>
+<summary>Twenty-four countries and their competitions, as named in the 2026/27 season</summary>
+
+| | Country | Women | Men |
+|---|---|---|---|
+| <img src="HandballManager/Assets/flags/romania.png" height="14"> | Romania | Liga Florilor · Cupa României · Supercupa României | Liga Zimbrilor · Cupa României · Supercupa României |
+| <img src="HandballManager/Assets/flags/hungary.png" height="14"> | Hungary | NB I · Magyar Kupa · Magyar Szuperkupa | NB I Férfi · Magyar Kupa · Magyar Szuperkupa |
+| <img src="HandballManager/Assets/flags/france.png" height="14"> | France | Ligue Butagaz Énergie · Coupe de France | Starligue · Coupe de France · Trophée des Champions |
+| <img src="HandballManager/Assets/flags/denmark.png" height="14"> | Denmark | Kvindeligaen · Landspokalturnering · Bambuni Supercup | Herreligaen · Landspokalturnering · Bambuni Supercup |
+| <img src="HandballManager/Assets/flags/norway.png" height="14"> | Norway | Elkjøp-ligaen · Norgesmesterskapet | Elkjøp-ligaen · Norgesmesterskapet |
+| <img src="HandballManager/Assets/flags/germany.png" height="14"> | Germany | 1. Bundesliga Frauen · DHB-Pokal · DHB Supercup | Handball-Bundesliga · DHB-Pokal · DHB Supercup |
+| <img src="HandballManager/Assets/flags/slovenia.png" height="14"> | Slovenia | 1. SRL – ženske · Pokal Slovenije · Superpokal Slovenije | Liga NLB · Pokal Slovenije · Superpokal Slovenije |
+| <img src="HandballManager/Assets/flags/croatia.png" height="14"> | Croatia | 1. HRL Žene · Hrvatski kup | Paket24 Premijer liga · Hrvatski kup |
+| <img src="HandballManager/Assets/flags/montenegro.png" height="14"> | Montenegro | Prva liga (Ž) · Kup Crne Gore | SBbet Prva liga · Kup Crne Gore · Superkup Crne Gore |
+| <img src="HandballManager/Assets/flags/sweden.png" height="14"> | Sweden | Handbollsligan · Svenska Cupen | Handbollsligan · Svenska Cupen |
+| <img src="HandballManager/Assets/flags/turkey.png" height="14"> | Türkiye | Kadınlar Süper Lig · Kadınlar Kupası · Kadınlar Cumhurbaşkanlığı Kupası | Erkekler Süper Lig · Erkekler Türkiye Kupası · Erkekler Cumhurbaşkanlığı Kupası |
+| <img src="HandballManager/Assets/flags/poland.png" height="14"> | Poland | LOTTO Superliga Kobiet · Puchar Polski · Superpuchar Polski | LOTTO Superliga · Puchar Polski · Superpuchar Polski |
+| <img src="HandballManager/Assets/flags/czechia.png" height="14"> | Czechia | Doprastav liga, then a Czech title play-off · Český pohár žen | Chance Extraliga · Český pohár mužů |
+| <img src="HandballManager/Assets/flags/slovakia.png" height="14"> | Slovakia | Doprastav liga, then a Slovak title play-off · Slovenský pohár žien | Handball Extraliga · Slovenský pohár |
+| <img src="HandballManager/Assets/flags/spain.png" height="14"> | Spain | Liga Guerreras Iberdrola · Copa de la Reina · Supercopa de España | Liga ASOBAL · Copa del Rey |
+| <img src="HandballManager/Assets/flags/switzerland.png" height="14"> | Switzerland | Swiss Premium League 1 · Mobiliar Handball Cup | Quickline Handball League · Mobiliar Handball Cup |
+| <img src="HandballManager/Assets/flags/serbia.png" height="14"> | Serbia | ARKUS liga · Kup Srbije · Superkup Srbije | ARKUS liga · Kup Srbije · Superkup Srbije |
+| <img src="HandballManager/Assets/flags/austria.png" height="14"> | Austria | WHA Meisterliga · ÖHB Cup · WHA Supercup | HLA Meisterliga · ÖHB Cup · HLA Supercup |
+| <img src="HandballManager/Assets/flags/macedonia.png" height="14"> | North Macedonia | Super Ženska Liga · Kup na Makedonija | Super Maška Liga · Kup na Makedonija · Super Kup na Makedonija |
+| <img src="HandballManager/Assets/flags/portugal.png" height="14"> | Portugal | Campeonato Betclic Feminino · Taça de Portugal · Supertaça Feminina | Campeonato Betclic Masculino · Taça de Portugal · Supertaça Masculina |
+| <img src="HandballManager/Assets/flags/greece.png" height="14"> | Greece | A1 Women · Greek Cup · Greek Super Cup | Handball Premier · Greek Cup · Greek Super Cup |
+| <img src="HandballManager/Assets/flags/netherlands.png" height="14"> | Netherlands | Super Handball League Women · Landelijke Beker · Handbal SuperCup | — |
+| <img src="HandballManager/Assets/flags/iceland.png" height="14"> | Iceland | Olís deild kvenna · Powerade bikarinn · Meistarakeppni HSÍ | Olís deild karla · Powerade bikarinn · Meistarakeppni HSÍ |
+| <img src="HandballManager/Assets/flags/bosnia.png" height="14"> | Bosnia and Herzegovina | — | Premijer liga BiH · Kup Bosne i Hercegovine |
+| <img src="HandballManager/Assets/flags/europe.png" height="14"> | Europe | EHF Women's Champions League · European League · European Cup | EHF Men's Champions League · European League · European Cup |
+
+A women's career started in 2025/26 keeps that season's names. It has no Hungarian or Slovenian super
+cup, and Spain's returns in its second season.
+
+</details>
+
 ## Stack
 
 | | |
 |---|---|
-| Language / runtime | C# 13, .NET 10 |
+| Language / runtime | C#, .NET 10 |
 | Mobile | .NET MAUI (Android, API 24+) |
-| Desktop | WPF (Windows) — no longer updated; the model layer is shared |
 | Persistence | EF Core 9 over SQLite, `SQLitePCLRaw` bundled for Android |
-| Server | ASP.NET Core over one SQLite file, Google sign-in; Caddy and systemd on an Oracle Cloud VM |
+| Server | ASP.NET Core over one SQLite file, with Google sign-in |
 | Play services | Google Play Games achievements, AdMob, Play Billing |
 | UI pattern | MVVM, `CommunityToolkit.Mvvm` source generators |
-| Localisation | Six languages; English text is the key into embedded JSON tables, held complete by a test |
+| Localisation | Seven languages; English text is the key into embedded JSON tables, held complete by a test |
 | Tests | xUnit |
 
 ## Shape of the codebase
 
 | Project | Lines | Files | What it is |
 |---|---:|---:|---|
-| `HandballManager.Core` | 77,100 | 249 | Simulation, the 2D match engine, persistence, the replay checks, and **every view model**. References no UI framework. |
-| `HandballManager` | 14,300 | 91 | WPF desktop head — views only, no longer updated |
-| `HandballManager.Mobile` | 27,000 | 207 | .NET MAUI head — views, the 2D court renderer, session plumbing, Android packaging |
-| `HandballManager.Server` | 2,300 | 12 | Accounts, profiles, the challenge and battle APIs, and the workers that replay what phones upload |
-| `HandballManager.Tests` | 22,100 | 88 | xUnit; about 1,500 test cases, many of them full-season integration runs |
-| `HandballManager.Server.Tests` | 800 | 5 | The server's 17 tests, three of them driving the app's own client against it |
+| `HandballManager.Core` | 94,300 | 269 | Simulation, the 2D match engine, persistence, the replay checks, and **every view model**. References no UI framework. |
+| `HandballManager.Mobile` | 31,400 | 223 | .NET MAUI app: views, the 2D court renderer, session plumbing, Android packaging |
+| `HandballManager.Server` | 3,700 | 16 | Accounts, profiles, cloud saves, the challenge and battle APIs, and the workers that replay what phones upload |
+| `HandballManager.Tests` | 35,900 | 162 | xUnit; about 2,500 test cases, many of them full-season integration runs |
+| `HandballManager.Server.Tests` | 1,300 | 7 | The server's 31 tests |
+| `HandballManager` | 14,300 | 91 | The original Windows desktop app (WPF). Discontinued; the game is mobile only |
 
-51 services and 31 tables in Core. Putting the view models there rather than in either
-front end is the decision the whole project rests on: both heads bind to the same
-`HomeViewModel`, so a feature is wired once instead of twice, and the desktop app became a mobile
-port without the model layer being touched. The trade-offs are in
+Counted at 6.2, without generated database migrations on the server.
+
+Core has 32 tables. Putting the view models there rather than in the front end is the decision the
+whole project rests on: the desktop app became a mobile port without the model layer being touched,
+and the tests press the same buttons the player does, with no screen. The trade-offs are in
 [Architecture](docs/architecture.md).
 
 ## The simulation
 
 The world advances one day at a time. On any date the engine plays every fixture in every
-competition, ages and trains ~4,800 players, runs the AI transfer market, pays wages, sells
+competition, ages and trains up to 11,000 players, runs the AI transfer market, pays wages, sells
 tickets, and writes the news and statistics behind all of it.
 
-Three problems that took the most work:
+Four problems that took the most work:
 
-- **Competition shape is data, not code paths.** Twenty-three countries do not play the same game
-  administratively. Montenegro's eight clubs meet three times. Slovenia's thirteen meet once —
-  one club idle every round — then split into two groups carrying points down by finishing
-  position. Türkiye splits and carries each club's points in full, so a group table where a club
+- **Competition shape is data, not code paths.** Twenty-four countries do not play the same game
+  administratively. In 2025/26 Montenegro's eight clubs met three times, and Slovenia's thirteen
+  met once, one club idle every round, then split into two groups carrying points down by
+  finishing position. Türkiye splits and carries each club's points in full, so a group table where a club
   that won nine of twelve finishes second is correct. Poland pays three points a win and settles
   every drawn match with a shoot-out that leaves the scoreline a draw; Portugal pays a point for a
   defeat, and splits its table carrying half of everyone's points, rounded up.
@@ -111,8 +184,8 @@ Three problems that took the most work:
   thirty-two down its own ranking, and fills a short round with lucky losers. Written as rules
   rather than lookup tables, which is why the totals hold when a country is added. The original
   two-competition allocator is in [`samples/`](samples/EuropeanPlaceAllocator.cs) with its tests.
-- **A save is more than what is stored in it.** Careers run for dozens of hours and have no backup,
-  so every release has to open every older save untouched. New columns are the obvious risk; the
+- **A save is more than what is stored in it.** Careers run for dozens of hours, and may live
+  on one phone only, so every release has to open every older save untouched. New columns are the obvious risk; the
   subtle one is what is *rebuilt* on load. League rounds carry no date — the calendar is recomputed
   each session and moves rounds off European weekends onto Wednesdays the cup has not claimed — so
   when 3.5 replaced six countries' group-stage cups with their real knockout formats, changing the
@@ -125,15 +198,15 @@ Three problems that took the most work:
 ## The 2D match engine
 
 <p align="center">
-  <img src="docs/media/match-seven-metre.gif" width="720" alt="A seven-metre is awarded; the manager picks the taker from a list ranked by penalty ability, and she scores">
+  <img src="docs/media/match-seven-metre.gif" width="720" alt="A seven-metre is awarded; the manager picks the taker from a list ranked by penalty ability, and the throw goes in">
   <br>
   <sub>A seven-metre stops the match to ask who takes it, ranked by the attribute that decides it.</sub>
 </p>
 
 <table>
 <tr>
-<td align="center" width="50%"><img src="docs/media/match-court.jpg" alt="The side panels folded to shirt numbers and positions, giving the court the screen"><br><sub>Panels folded: the court takes the screen</sub></td>
-<td align="center" width="50%"><img src="docs/media/match-tactics.jpg" alt="The tactics drawer open over the court during a match"><br><sub>Tactics from the bench, applied from the next attack</sub></td>
+<td align="center" width="50%"><img src="docs/media/match-court.jpg" alt="A Romanian super cup semi-final under the competition's own scoreboard, with ratings and energy beside the court"><br><sub>A men's super cup semi-final under its own scoreboard</sub></td>
+<td align="center" width="50%"><img src="docs/media/match-tactics.jpg" alt="The tactics drawer open over the court during a match"><br><sub>Tactics from the bench, applied from the next attack (4.0 screen)</sub></td>
 </tr>
 </table>
 
@@ -158,17 +231,21 @@ drifts them. Since 6.0 a second test does the same for the men's game, one leagu
 plays each men's league's seed and holds its goals a match, margin, home-win share, home
 edge in goals and the spread of club goal differences to that league's real figures.
 
-The engine's full source — about 10,100 lines, the simulation, the court renderer and its tests —
+The engine's full source — about 10,800 lines, the simulation, the court renderer and its tests —
 is in [`engine2d/`](engine2d/), with a reading guide.
 
 ## Online: a score is a replay
 
-5.0 adds two competitions between players. In the Weekly Challenge everyone takes the same club
-from the same starting world to the same deadline, with three attempts; in the Country Battle a
-career at a club of the player's nation earns it EHF coefficient points, month by month. A
-leaderboard is only worth something if a score cannot be typed in, so the phone never reports
-one. It uploads the log of every decision it made, and the server plays the career again from
-the same world and the same seed. The score is the replay's; the phone's own figure is a preview.
+There are two competitions between players. In the **Weekly Challenge** everyone takes the same club
+from the same starting world to the same deadline, Monday to Saturday, with three attempts; the
+club can be a women's or a men's one. In the **Country Battle**, once a month, you draft sixteen
+players for your country from dealt cards, at least seven of them its own, and take them on a tour
+of six matches; a country scores the average of its three best managers. Women's and men's editions
+take turns from January 2027.
+
+A leaderboard is only worth something if a score cannot be typed in, so the phone never reports
+one. It uploads the log of every decision it made, and the server plays the run again from the same
+world and the same seed. The score is the replay's; the phone's own figure is a preview.
 
 That needs the game to be deterministic across machines, which it was not:
 
@@ -189,13 +266,16 @@ That needs the game to be deterministic across machines, which it was not:
   and inputs play the same match again, frame for frame.
 
 Replays run in child processes, because the game keeps static state, and the server builds each
-week's world itself; phones download it and check its SHA-256. A battle career lasts months, so
-it is checked a stretch at a time, from a checkpoint at each reopening of the app. It also outlives
-app updates: every opening records the version of the rules it played by (`GameLogic.Version`),
-and the deploy script keeps a copy of the server for each version, so an update that changes the
-simulation does not reject careers started before it. A disputed run can be replayed on demand
-with a list of findings — most of them, in testing, turned out to be a phone's saves failing, not
-cheating.
+edition's world itself; phones download it and check its SHA-256. Runs also outlive app updates:
+every opening records the version of the rules it played by (`GameLogic.Version`), and the server
+keeps a copy of itself for each version, so an update that changes the simulation does not reject
+runs started before it. A disputed run can be replayed on demand with a list of findings. The
+ones we have looked into were mostly faults on our side, not cheating: a save that failed on the
+phone, or a budget change the log had missed.
+
+Cloud saves (6.2) are separate from all that: a copy of the career file, off by default, one per
+slot. If two devices both changed the same career the game asks which to keep, or keeps both, and a
+career saved by a newer version of the app is not opened by an older one.
 
 ## Performance
 
@@ -226,7 +306,7 @@ scanned twice for nothing, and facility completions were saved every day.
 
 ## Testing
 
-About 1,500 xUnit test cases, deliberately weighted towards integration:
+About 2,500 xUnit test cases, deliberately weighted towards integration:
 
 - **Season-completion tests** hand the player a random club, play a whole season through the real
   view-model commands, then assert that *nothing anywhere in the world* is left unplayed. It
@@ -252,23 +332,25 @@ About 1,500 xUnit test cases, deliberately weighted towards integration:
 The regression tests added for the bugs players reported against 3.4 were each run with their fix
 switched off first, to see them fail, before being kept.
 
-The full suite plays roughly twenty seasons of a multi-country world and runs over an hour,
-which is its own design constraint — the seed-data subset runs in about 20 seconds for the
-iteration loop.
+The full suite plays many seasons of a multi-country world and takes hours, which is its own
+design constraint: the 1,400 seed-data cases run in under half a minute for the iteration loop.
 
 ## Data
 
-253 clubs and 4,826 players with real squads, birthdates, positions, shirt numbers, heights and
-head coaches, assembled from twenty-three countries' federations plus the EHF. Very little of it was
-offered as a download; most came out of undocumented JSON behind Angular and Vue front ends,
-JavaScript object literals that are not quite JSON, and base64 PDF match reports.
+The 2026/27 world has 553 clubs and 10,988 players with squads, birthdates, positions, shirt
+numbers, heights and head coaches: 258 women's clubs with 5,052 players and 295 men's clubs with
+5,936. The women's 2025/26 world has 252 clubs and 4,827 players. They come from the national
+federations and leagues plus the EHF. The women's and the men's game cover twenty-three countries
+each: the Netherlands is women's only, Bosnia and Herzegovina men's only. What no source publishes
+is estimated. Very little of it was offered as a download; most came out of undocumented JSON behind
+Angular and Vue front ends, JavaScript object literals that are not quite JSON, and base64 PDF match
+reports.
 
-Since 6.0 the men's game adds 295 clubs in the same twenty-three countries, built the same way
-and then re-levelled on real 2026/27 European results and, where the season has produced them,
-league tables, with every league's own quirks (Germany's 34 Saturdays, Croatia's two groups, Portugal's split) as data.
+The men's clubs were then re-levelled on real 2026/27 European results and, where the season has
+produced them, league tables.
 
-Fetching it is the easy half. Federation sites drift to the current season while the game is
-pinned to 2025/26; one public table was two seasons stale with nothing on the page saying so;
+Fetching it is the easy half. Federation sites drift to the current season while each
+world is pinned to one; one public table was two seasons stale with nothing on the page saying so;
 one federation registers a goalkeeper born in 2015 with eleven appearances; one reigning champion
 enters its league with an under-18 side and fields its internationals only in the final. Where
 positions are unpublished, shot-zone distributions classify them at 100% — but only where zone
@@ -277,7 +359,7 @@ baseline. Full write-up: [Building a world from federation data](docs/data-pipel
 
 ## Balance
 
-Twelve leagues rated country by country over several months have no agreed scale between them,
+Leagues rated country by country over several months have no agreed scale between them,
 and a domestic table cannot measure one league against another. Cross-border European matches are
 the only instrument, so the European competitions doubled as the tooling for the balance problem:
 five seasons with transfers off, cross-border results only, targets set on the raw attribute
@@ -292,12 +374,12 @@ resolve a title race, and a clean sweep is not evidence of a broken league.
 
 ## Engineering notes
 
-- [**One core, three heads**](docs/architecture.md) — the project split, why the view models live
+- [**One core, thin heads**](docs/architecture.md) — the project split, why the view models live
   in Core, `EnsureCreated` versus migrations and what that costs forever, and the re-entrancy rule
   a shared `DbContext` imposes.
 - [**Making a career fast**](docs/performance.md) — profiling a simulated day, the fixes worth
   2.7x, and two well-reasoned hypotheses that measured as noise.
-- [**Building a world from federation data**](docs/data-pipeline.md) — sourcing the first 2,698 players,
+- [**Building a world from federation data**](docs/data-pipeline.md) — sourcing the first 2,698 of the players,
   the four ways the data lies, and the validation suite that rejects it.
 - [**Levelling twelve leagues**](docs/balance-calibration.md) — measuring leagues against each
   other, and how many seasons it takes before a result means anything.
@@ -312,94 +394,6 @@ Two pieces of the simulation, extracted with their tests and MIT licensed — [`
   of clubs and any number of meetings, with byes where the division is odd
 - [`EuropeanPlaceAllocator`](samples/EuropeanPlaceAllocator.cs) — splitting 16 and 32 European
   entries between countries by coefficient ranking (the two-competition version, before 4.0)
-
-## The game itself
-
-<details>
-<summary>Twenty-three countries, 60 competitions</summary>
-
-| | Country | Competitions |
-|---|---|---|
-| <img src="HandballManager/Assets/flags/romania.png" height="14"> | Romania | Liga Florilor · Cupa României · Supercupa României |
-| <img src="HandballManager/Assets/flags/hungary.png" height="14"> | Hungary | NB I · Magyar Kupa |
-| <img src="HandballManager/Assets/flags/france.png" height="14"> | France | Ligue Butagaz Energie · Coupe de France |
-| <img src="HandballManager/Assets/flags/denmark.png" height="14"> | Denmark | Kvindeligaen · Landspokalturnering · SuperCup |
-| <img src="HandballManager/Assets/flags/norway.png" height="14"> | Norway | REMA 1000-ligaen · Norgesmesterskapet |
-| <img src="HandballManager/Assets/flags/germany.png" height="14"> | Germany | 1. Bundesliga Frauen · DHB-Pokal · DHB Supercup |
-| <img src="HandballManager/Assets/flags/slovenia.png" height="14"> | Slovenia | 1. SRL ženske · Pokal Slovenije |
-| <img src="HandballManager/Assets/flags/croatia.png" height="14"> | Croatia | 1. HRL Žene · Hrvatski kup |
-| <img src="HandballManager/Assets/flags/montenegro.png" height="14"> | Montenegro | Prva liga · Kup Crne Gore |
-| <img src="HandballManager/Assets/flags/sweden.png" height="14"> | Sweden | Handbollsligan · Svenska Cupen |
-| <img src="HandballManager/Assets/flags/turkey.png" height="14"> | Türkiye | Kadınlar Süper Lig · Kadınlar Kupası · Süper Kupa |
-| <img src="HandballManager/Assets/flags/poland.png" height="14"> | Poland | ORLEN Superliga Kobiet · Puchar Polski · Superpuchar |
-| <img src="HandballManager/Assets/flags/czechia.png" height="14"> | Czechia | MOL Liga, then a Czech title play-off · Český pohár žen |
-| <img src="HandballManager/Assets/flags/slovakia.png" height="14"> | Slovakia | MOL Liga, then a Slovak title play-off · Slovenský pohár žien |
-| <img src="HandballManager/Assets/flags/spain.png" height="14"> | Spain | Liga Guerreras Iberdrola · Copa de la Reina · Supercopa de España (from 2026/27) |
-| <img src="HandballManager/Assets/flags/switzerland.png" height="14"> | Switzerland | Swiss Premium League 1 · Mobiliar Handball Cup |
-| <img src="HandballManager/Assets/flags/serbia.png" height="14"> | Serbia | ARKUS liga · Kup Srbije · Superkup Srbije |
-| <img src="HandballManager/Assets/flags/austria.png" height="14"> | Austria | WHA Meisterliga · ÖHB Cup · WHA Supercup |
-| <img src="HandballManager/Assets/flags/macedonia.png" height="14"> | North Macedonia | Super Ženska Liga · Kup na Makedonija |
-| <img src="HandballManager/Assets/flags/portugal.png" height="14"> | Portugal | 1ª Divisão Feminina · Taça de Portugal · Supertaça Feminina |
-| <img src="HandballManager/Assets/flags/greece.png" height="14"> | Greece | A1 Women · Greek Cup · Greek Super Cup |
-| <img src="HandballManager/Assets/flags/netherlands.png" height="14"> | Netherlands | Super Handball League Women · Landelijke Beker · Handbal SuperCup |
-| <img src="HandballManager/Assets/flags/iceland.png" height="14"> | Iceland | Olís deild kvenna · Powerade bikarinn · Meistarakeppni HSÍ |
-| <img src="HandballManager/Assets/flags/europe.png" height="14"> | Europe | EHF Champions League · EHF European League · EHF European Cup |
-
-</details>
-
-Squad selection and live matches on the 2D court, contract and transfer negotiation, a transfer
-list, scouting, youth intake and development, club facilities, finances down to gate receipts,
-dynamic attendance, and a full honours history for every club.
-
-Since 3.1 the manager is a career in their own right: coaching licences studied for out of your own
-balance, a contract and a wage, a board that sets objectives and grades you monthly against what a
-club of that size should be doing, and the sack if the grade stays bad. A job market runs across
-every country whether or not you are in it, so being out of work is a state the game
-supports rather than an ending. European ties bring the competition's own colours and backgrounds
-to the whole app for as long as the next fixture is a European one, with an intro film once a
-season.
-
-3.3 took the match itself deeper: injuries, fitness that carries from one match to the next and the
-squad rotation that follows from it, two-minute suspensions and seven-metre throws, a training
-calendar, tactics changed from the bench during a match, and a dressing room that remembers the
-playing time it was promised. Since 3.5 the six cups that had stood in with group stages play their
-real formats — straight knockouts with seeded byes, and France's pool phase for the clubs not in
-Europe. 3.6 added Czechia and Slovakia's joint MOL Liga, Spain and Switzerland.
-
-4.0 is the largest release since launch. Seven more countries — Serbia, Austria, North Macedonia,
-Portugal, Greece, the Netherlands and Iceland — take the world to twenty-three, enough for the
-EHF European Cup to arrive as the third European competition and for the European League to play
-its real qualifying rounds. The player's matches moved to the 2D engine described above, with the
-whole bench to manage while they run.
-
-4.1 put the game into six languages — English, French, German, Spanish, Romanian and Danish — with
-the English text itself as the key, so a string is translated where it is written and a test
-fails the build if any table is missing one or drops a placeholder. Club and competition names are
-never translated. The same release rebuilt the screens a manager sees most: a home screen built
-around the date and the next match, a season calendar, a tabbed match report with a graph of the
-score, and squad and contracts screens that no longer cut names short.
-
-4.5 puts every live match under its competition's own TV-style scoreboard, with half-time and
-full-time screens, and reworks the keepers: they dive for the ball, hold long shots to about two
-in five, and read seven-metres. Between the two, the game gained sponsors, league-level wages, a
-Finances screen with a season chart, a manager screen with a trophy cabinet, and 50 achievements.
-
-5.0 takes the game online, as an option: it still plays fully offline. A Google sign-in gives a
-manager profile with a username, picture, nationality, achievement title and a showcase season,
-and every season now ends with a card to save or share. The Weekly Challenge runs Monday to
-Saturday, the same club and scenario for everyone, with Sunday for the results; the Country
-Battle turns a career's European results into points for the player's nation. All 50
-achievements are on Google Play Games, and days simulate about twice as fast.
-
-6.0 brings men's handball: 295 men's clubs in twenty-three countries with their 2026/27 squads, and
-the men's Champions League, European League and European Cup. A career can start with men's clubs,
-women's clubs or both, with a switch in league selection and a club showcase, and a manager can
-move between the two. Squads were re-levelled on the season's real league and European results and
-then lowered overall, so a rating of 90 or more means a world-class player. The release also
-raises the game's logic version, which makes transfers harder: clubs name their price and can
-refuse, and bigger clubs approach managers who do well. The online modes stay women's only, and
-the server still replays older phones' careers with the earlier rules.
-Version history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## License & copyright
 

@@ -13,6 +13,56 @@ public sealed class Tuning
 {
     public static Tuning Default { get; } = new();
 
+    /// <summary>
+    /// The men's game: a size-3 ball thrown harder and passed faster, which a keeper has less time to read. Calibrated
+    /// 2026-11-20 against the Bundesliga (<c>Engine2DTests.MensBundesligaInThePhysicsEngine</c>).
+    /// </summary>
+    public static Tuning Men { get; } = new()
+    {
+        // 160-match runs on the Bundesliga's clubs with the home advantage the real engine gives, against the real league
+        // (59.3 goals, margin 4.7, home win 54.8%) and the HBL's team statistics (2024/25-2026/27, per team and match:
+        // 46.8 shots, 27.2% saves, 4.25 seven-metre throws scored 75%, 2.95 suspensions, 0.13 red cards):
+        // 59.7 goals, margin 5.0, home win 56%; 48.6 shots, 25.4% saves, 4.5 sevens at 77%, 3.0 suspensions, 0.12 reds.
+        // Known gaps: 61 attacks a team against about 56, blocks 2.1 against 1.6, turnovers 11.6 against 9, and the SD of a
+        // match total is about 9 in short runs (real 6.8), as the women's engine's is.
+        ShotSpeedBase = 20.6f, ShotSpeedSpan = 9f,      // the harder ball
+        PassSpeedBase = 11f, PassSpeedSpan = 6.5f,
+        PassErrorBase = 0.08f,
+        AttributeSpread = 0.4f,                         // real men's margins are tighter than the women's the 0.7 was found on
+        ComfortableLead = 5, EasingOffPerGoal = 0.04f, EasingOffMax = 0.18f,
+        HomeCrowdWeight = 0.25f,
+        TeamDayForm = 0.005f, KeeperDayForm = 0.03f, PlayerDayForm = 0.03f,
+        KeeperReactionBase = 0.368f,                    // the ball arrives sooner, so keepers stop fewer
+        BlockChance = 0.2f,
+        KeepValueEarly = 0.78f, KeepValueSetup = 0.95f, KeepValueLate = 0.40f,   // patient attacks: fewer, better shots
+        SuspensionShare = 0.046f, DirectRedShare = 0.02f, SevenMetreOnOpenPlay = 0.05f,
+    };
+
+    /// <summary>A copy to derive another league's tuning from.</summary>
+    public Tuning Clone() => (Tuning)MemberwiseClone();
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Tuning> ByNation = new();
+
+    /// <summary>
+    /// The tuning a match plays with: the women's, or the men's with the home club's nation's scoring level
+    /// (<see cref="Services.ScoringModel.MenGoalsVersusGermany"/>): a harder shot where the league scores more.
+    /// </summary>
+    public static Tuning For(Models.Team home)
+    {
+        if (!home.IsMen) return Default;
+        double offset = Services.ScoringModel.MenGoalsVersusGermany.GetValueOrDefault(home.Nation ?? "");
+        if (offset == 0) return Men;
+        return ByNation.GetOrAdd(home.Nation!, _ =>
+        {
+            var t = Men.Clone();
+            t.ShotSpeedBase += (float)(offset / 5.7);   // 5.7 goals a match for one unit of shot speed, measured on the Bundesliga's clubs
+            return t;
+        });
+    }
+
+    /// <summary>The tuning a match between clubs of this gender plays with.</summary>
+    public static Tuning For(bool men) => men ? Men : Default;
+
     // ── Keeper ─────────────────────────────────────────────────────────────────
     /// <summary>Reaction time of a keeper with Reflexes 0, in seconds; Reflexes 20 takes <see cref="KeeperReactionSpan"/> off it.</summary>
     public float KeeperReactionBase = 0.332f;
@@ -146,6 +196,8 @@ public sealed class Tuning
     /// Keepers keep all of theirs: keepers are what decide matches between equals.
     /// </summary>
     public float AttributeSpread = 0.7f;
+    /// <summary>How much of the home advantage's excess over 1.0 the home side's court players get.</summary>
+    public float HomeCrowdWeight = 0.7f;
     /// <summary>
     /// How much the level of the whole match shows, as against the gap between the players in
     /// it. At 1 two weak sides played a weak match — keepers who could not stop anything and
@@ -160,6 +212,10 @@ public sealed class Tuning
     public float EasingOffMax = 0.12f;
     /// <summary>Of the stops on a clear chance, the share given as a seven-metre throw.</summary>
     public float SevenMetreShare = 1.0f;
+    /// <summary>The share of suspensions that are a direct red card. 0 in the women's game, which draws nothing for it.</summary>
+    public float DirectRedShare = 0f;
+    /// <summary>The share of ordinary fouls in open play, away from a clear chance, that are given as a seven-metre throw anyway (a foul in the area). 0 in the women's game.</summary>
+    public float SevenMetreOnOpenPlay = 0f;
 
     // ── Sharing the ball ───────────────────────────────────────────────────────
     /// <summary>

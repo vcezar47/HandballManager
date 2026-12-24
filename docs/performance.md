@@ -1,5 +1,9 @@
 # Making a career fast
 
+> **Written at version 2.0**, in August 2026, when the game had twelve countries. The world has since grown to
+> twenty-four countries and two genders, and version 5.0 halved a plain day again; that later work is
+> summarised in the [README](../README.md#performance).
+
 The complaint was not that the game was slow. It was that it *got* slow — a day took about five
 seconds early in a season and twenty to twenty-five by the end of one, and worse the longer a
 career ran. That shape says the cost is proportional to something that accumulates, which is a

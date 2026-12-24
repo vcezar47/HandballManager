@@ -43,7 +43,7 @@ public class Engine2DTests(ITestOutputHelper output)
         return clubs;
     }
 
-    private static MatchSetup Setup(Team home, Team away, Tuning? tuning = null)
+    private static MatchSetup Setup(Team home, Team away, Tuning? tuning = null, double homeAdvantage = 1.04)
     {
         // The clubs are shared between matches in a run; an injury from the last one must not
         // carry into the next.
@@ -53,7 +53,7 @@ public class Engine2DTests(ITestOutputHelper output)
         hs.AutoPickBestSquad(home.Players);
         var aws = new SquadSelection { TeamId = away.Id };
         aws.AutoPickBestSquad(away.Players);
-        return new MatchSetup(home, away, hs, aws, MatchTactics.From(home), MatchTactics.From(away), 1.04, Tuning: tuning);
+        return new MatchSetup(home, away, hs, aws, MatchTactics.From(home), MatchTactics.From(away), homeAdvantage, Tuning: tuning);
     }
 
     private static double Strength(Team t)
@@ -77,6 +77,76 @@ public class Engine2DTests(ITestOutputHelper output)
 
         Assert.True(match.IsFinished);
         Assert.InRange(match.Score[0] + match.Score[1], 20, 110);
+    }
+
+    /// <summary>
+    /// The men's Bundesliga clubs in the physics engine, against the real league (59.3 goals, SD 6.8, mean margin 4.7,
+    /// home win 54.8%, home edge +1.12). HM_ENGINE2D_MEN picks the match count (150). Inert unless HM_ENGINE2D_CAL=1.
+    /// </summary>
+    [Fact]
+    public void MensBundesligaInThePhysicsEngine()
+    {
+        if (Environment.GetEnvironmentVariable("HM_ENGINE2D_CAL") != "1") return;
+        Player.GlobalGameDate = new DateTime(2026, 9, 1);
+        var asm = typeof(DatabaseSeeder).Assembly;
+        var clubs = new List<Team>();
+        int id = 1;
+        foreach (var name in asm.GetManifestResourceNames().Where(n => n.Contains("InitialDataMen2026/") && n.EndsWith(".json")))
+        {
+            using var stream = asm.GetManifestResourceStream(name)!;
+            var team = JsonSerializer.Deserialize<Team>(stream, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
+            team.Id = id++; team.CompetitionName = LeagueService.BundesligaMenCompetition;
+            int pid = team.Id * 1000;
+            foreach (var p in team.Players) { p.Id = ++pid; p.TeamId = team.Id; p.Condition = 100; p.IsMale = true; }
+            clubs.Add(team);
+        }
+        // HM_TUNING_MEN="ShotSpeedBase=22;PassSpeedBase=11" tries a variant of the men's tuning without a rebuild.
+        foreach (var kv in (Environment.GetEnvironmentVariable("HM_TUNING_MEN") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var parts = kv.Split('=');
+            var field = typeof(Tuning).GetField(parts[0].Trim())!;
+            field.SetValue(Tuning.Men, Convert.ChangeType(double.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture), field.FieldType));
+        }
+        int count = int.TryParse(Environment.GetEnvironmentVariable("HM_ENGINE2D_MEN"), out int k) ? k : 150;
+        var rng = new Random(5);
+        var realHome = new QuickSimCalibrationTests.Sim(1);
+        var scores = new List<(int H, int A)>();
+        var kinds = new Dictionary<EventKind, int>();
+        var shots = new List<ShotRecord>();
+        var attacks = new List<AttackRecord>();
+        var causes = new Dictionary<string, int>();
+        for (int i = 0; i < count; i++)
+        {
+            var h = clubs[rng.Next(clubs.Count)];
+            var a = clubs[rng.Next(clubs.Count)];
+            if (h == a) { i--; continue; }
+            // The home advantage the real engine would give this club, not the fixed 1.04 the women's runs use.
+            var m = new PhysicsMatch(Setup(h, a, homeAdvantage: realHome.HomeAdvantage(h)), seed: rng.Next());
+            m.RunToEnd();
+            scores.Add((m.Score[0], m.Score[1]));
+            foreach (var e in m.Events) kinds[e.Kind] = kinds.GetValueOrDefault(e.Kind) + 1;
+            shots.AddRange(m.Shots);
+            attacks.AddRange(m.Attacks.Where(a => a.End > 0));
+            foreach (var (cause, cnt) in m.TurnoverCauses) causes[cause] = causes.GetValueOrDefault(cause) + cnt;
+        }
+        var totals = scores.Select(x => x.H + x.A).ToList();
+        double mean = totals.Average(), sd = Math.Sqrt(totals.Average(t => (t - mean) * (t - mean)));
+        var margins = scores.Select(x => Math.Abs(x.H - x.A)).OrderBy(x => x).ToList();
+        output.WriteLine($"MEN 2D n={count}: goals {mean:F1} sd {sd:F1} | margin {margins.Average():F1} p90 {margins[(int)(0.9 * (count - 1))]} max {margins.Max()} | "
+            + $"home win {scores.Count(x => x.H > x.A) * 100.0 / count:F0}% draw {scores.Count(x => x.H == x.A) * 100.0 / count:F0}% edge {scores.Average(x => x.H - x.A):+0.0;-0.0}");
+        output.WriteLine("  real: goals 59.3 sd 6.8 | margin 4.7 p90 10 max 18 | home win 54.8% draw 9.2% edge +1.12 (the quick sim: 59.8, 6.7, 5.2)");
+        double teams = 2.0 * count;
+        double K(EventKind k) => kinds.GetValueOrDefault(k) / teams;
+        double goals = K(EventKind.Goal) + K(EventKind.SevenMetreGoal), saves = K(EventKind.Save) + K(EventKind.SevenMetreSaved);
+        double sevens = K(EventKind.SevenMetreAwarded);
+        double allShots = goals + saves + K(EventKind.Miss) + K(EventKind.Post) + K(EventKind.Block) + K(EventKind.SevenMetreMissed);
+        output.WriteLine($"  per team: goals {goals:F1}, shots {allShots:F1} (real 46.8), save% {saves / (saves + goals):P1} (27.2%), 7m {sevens:F2} scored {K(EventKind.SevenMetreGoal) / sevens:P0} (4.25, 75%), "
+            + $"2-min {K(EventKind.TwoMinutes):F2} (2.95), red {K(EventKind.RedCard):F3} (0.13), blocks {K(EventKind.Block):F2} (1.6), turnovers {K(EventKind.Turnover) + K(EventKind.Interception):F1} (9.0 technical faults)");
+        output.WriteLine($"  attacks per team {attacks.Count / teams:F1} (real possessions about 55.8), {attacks.Average(a => a.Duration):F1} s each, {attacks.Count(a => a.Shots > 0) * 100.0 / attacks.Count:F0}% reach a shot");
+        output.WriteLine("  turnovers per team by cause: " + string.Join(", ", causes.OrderByDescending(c => c.Value).Select(c => $"{c.Key} {c.Value / teams:F1}")));
+        string Zone(ShotRecord r) => r.SevenMetre ? "7m" : r.Role is "LW" or "RW" ? "wing" : r.Role == "Pivot" ? "pivot" : "back";
+        output.WriteLine("  by zone per team (attempts, converted): " + string.Join("; ", shots.GroupBy(Zone).OrderBy(g => g.Key)
+            .Select(g => $"{g.Key} {g.Count() / teams:F1} @ {g.Count(r => r.Outcome == ShotOutcome.Goal) * 100.0 / g.Count():F0}%")) + "   (real wing 6.2 @67%, pivot 5.4 @74%, back court 10.6 @43%, 7m 4.3 @75%)");
     }
 
     /// <summary>Where the goals come from. Inert unless HM_ENGINE2D_CAL=1.</summary>
@@ -448,6 +518,25 @@ public class Engine2DTests(ITestOutputHelper output)
         Assert.True(replays >= (match.Score[0] + match.Score[1]) / 2, "most goals are shown");
     }
 
+    /// <summary>The side panels list each group by position, so a pivot is found where pivots are and not by shirt number.</summary>
+    [Fact]
+    public void TheSidePanelsAreInPositionOrder()
+    {
+        var clubs = AllClubs.Value;
+        var match = new PhysicsMatch(Setup(clubs.First(c => c.Name == "Győr"), clubs.First(c => c.Name == "Metz Handball")) with { UserSide = 0 }, seed: 3);
+        var vm = new Match2DViewModel(match, new MatchPresentation("", "", CourtTheme.App, KitColours.Resolve("", "")), 0, _ => { }, new ManualTicker(), () => 0);
+        vm.RebuildRosters();
+
+        foreach (var roster in new[] { vm.HomeRoster, vm.AwayRoster })
+            foreach (bool onCourt in new[] { true, false })
+            {
+                var places = roster.Where(r => r.OnCourt == onCourt).Select(r => Array.IndexOf(AwardsService.Positions, r.Role)).ToList();
+                Assert.True(places.Count >= 7);
+                Assert.DoesNotContain(-1, places);
+                Assert.Equal(places.Order(), places);
+            }
+    }
+
     /// <summary>
     /// The time-out button at 32×, pressed while the other side has the ball: it used to do
     /// nothing. Now the request waits, the match drops to 1×, the time-out is given the moment
@@ -508,6 +597,55 @@ public class Engine2DTests(ITestOutputHelper output)
             Assert.False(vm.TimeoutRequested);
             Assert.Equal(2, match.Sides[0].TimeoutsLeft);
         }
+    }
+
+    /// <summary>
+    /// A change asked for while she has the ball used to be refused with a dialog. Now it waits,
+    /// goes in once she has let go, and is recorded only then, so the replay plays the same match.
+    /// </summary>
+    [Fact]
+    public void ASubstitutionWaitsForTheBallCarrierToLetGo()
+    {
+        var clubs = AllClubs.Value;
+        PhysicsMatch Build() => new(Setup(clubs.First(c => c.Name == "Győr"), clubs.First(c => c.Name == "Metz Handball")) with { UserSide = 0 }, seed: 11);
+        var match = Build();
+        var look = new MatchPresentation("", "", CourtTheme.App, KitColours.Resolve("", ""));
+        double now = 0;
+        var ticker = new ManualTicker();
+        var vm = new Match2DViewModel(match, look, 0, _ => { }, ticker, () => now);
+        vm.AutoSubstitutions = false;
+        vm.SetSpeedCommand.Execute("4");
+
+        void Frame()
+        {
+            now += 1.0 / 30;
+            if (vm.IsChoosingTaker) vm.ChooseTaker(0);
+            if (vm.IsHalfTime) vm.ContinueSecondHalfCommand.Execute(null);
+            ticker.Fire();
+        }
+
+        for (int f = 0; f < 600; f++) Frame();
+        for (int f = 0; f < 20_000 && !(match.Ball.Holder is { Side: 0, IsKeeper: false } && match.Phase == MatchPhase.Play); f++) Frame();
+        var carrier = match.Ball.Holder!;
+        Assert.True(carrier.Side == 0 && match.Phase == MatchPhase.Play, "one of ours with the ball in play");
+        var sub = match.Sides[0].Squad.First(a => a.State == AgentState.Bench && !a.IsKeeper && a.SuspendedUntil <= 0);
+        int subsBefore = match.Inputs.Count(i => i is SubstituteInput);
+
+        Assert.True(vm.Substitute(carrier.Id, sub.Id), "taken, to wait for the ball");
+        Assert.Equal(AgentState.OnCourt, carrier.State);
+        Assert.Equal(subsBefore, match.Inputs.Count(i => i is SubstituteInput));
+
+        for (int f = 0; f < 3000 && carrier.State == AgentState.OnCourt; f++) Frame();
+        Assert.NotEqual(AgentState.OnCourt, carrier.State);
+        Assert.Equal(subsBefore + 1, match.Inputs.Count(i => i is SubstituteInput));
+
+        vm.SetSpeedCommand.Execute("32");
+        for (int f = 0; f < 200_000 && !match.IsFinished; f++) Frame();
+        Assert.True(match.IsFinished);
+
+        var replay = Build();
+        Assert.Null(replay.Replay(match.Inputs));
+        Assert.Equal(match.Score, replay.Score);
     }
 
     /// <summary>

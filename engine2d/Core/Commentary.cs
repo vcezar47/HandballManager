@@ -52,13 +52,14 @@ public static class Commentary
         string team = e.Side >= 0 ? m.Sides[e.Side].Team.Name : "";
         string who = e.PlayerName;
         string other = e.OtherPlayerName;
+        bool male = e.Side >= 0 && m.Sides[e.Side].Team.IsMen;
         var shot = m.Shots.LastOrDefault(s => s.PlayerId == e.PlayerId && s.Time <= e.Time + 0.01f && s.Time > e.Time - 3f);
 
         string Pick(params string[] lines) => lines[rng.Next(lines.Length)];
 
         return e.Kind switch
         {
-            EventKind.Goal => GoalLine(who, other, shot, rng),
+            EventKind.Goal => GoalLine(who, other, shot, male, rng),
             EventKind.SevenMetreGoal => Pick($"GOAL! {who} converts the seven-metre.", $"GOAL! {who} makes no mistake from the line.",
                                              $"GOAL! {who} sends {other} the wrong way from seven metres."),
             EventKind.SevenMetreSaved => Pick($"SAVED! {who} reads the seven-metre and keeps it out.", $"{who} guesses right and denies {other} from the line!"),
@@ -71,7 +72,7 @@ public static class Commentary
             EventKind.Interception => Pick($"{who} reads the pass and steals it from {other}!", $"Intercepted! {who} cuts out the ball meant for a {team} opponent."),
             EventKind.Turnover => Pick($"{who} wins the ball for {team}.", $"Turnover — {team} have it back through {who}."),
             EventKind.TwoMinutes => Pick($"TWO MINUTES! {who} ({team}) is sent to the bench.", $"{who} is suspended for two minutes — {team} a player short."),
-            EventKind.RedCard => $"RED CARD! A third suspension for {who} — she is disqualified.",
+            EventKind.RedCard => $"RED CARD! A third suspension for {who} — {Services.Gender.Subject(male)} is disqualified.",
             EventKind.SuspensionOver => $"{team} are back to full strength.",
             EventKind.PassiveWarning => $"The referee's arm goes up — passive play warning to {team}.",
             EventKind.PassivePlay => $"PASSIVE PLAY! {team} run out of passes and lose the ball.",
@@ -83,7 +84,9 @@ public static class Commentary
             EventKind.KempaAttempt => $"{who} lobs it into the area for {other}…",
             EventKind.KempaFailed => $"{who} goes up for the Kempa, but can't hold it — the keeper's ball.",
             EventKind.Injury => $"{who} is down and signalling to the bench — that looks like a {m.LastInjuryName.ToLowerInvariant()}. The referees stop play.",
-            EventKind.ExtraTime => $"Still level at {m.Score[0]}–{m.Score[1]} — extra time!",
+            EventKind.ExtraTime => m.Score[0] == m.Score[1]
+                ? $"Still level at {m.Score[0]}–{m.Score[1]} — extra time!"
+                : $"{m.Score[0]}–{m.Score[1]} on the night, level on aggregate — extra time!",
             EventKind.ShootoutGoal => $"Shoot-out: {who} scores for {team}. ({m.ShootoutScore[0]}–{m.ShootoutScore[1]} so far)",
             EventKind.ShootoutMiss => $"Shoot-out: {who} is denied by {other}!",
             EventKind.HalfTime => $"HALF-TIME: {m.Sides[0].Team.Name} {m.Score[0]}–{m.Score[1]} {m.Sides[1].Team.Name}.",
@@ -92,7 +95,7 @@ public static class Commentary
         };
     }
 
-    private static string GoalLine(string who, string assist, ShotRecord? shot, Random rng)
+    private static string GoalLine(string who, string assist, ShotRecord? shot, bool male, Random rng)
     {
         if (shot?.Kempa == true)
             return $"KEMPA! {assist} lobs it in and {who} finishes in mid-air! What a goal!";
@@ -100,9 +103,9 @@ public static class Commentary
         {
             "LW" => rng.Next(2) == 0 ? " dives in from the left wing and" : " takes off from the left corner and",
             "RW" => rng.Next(2) == 0 ? " dives in from the right wing and" : " takes off from the right corner and",
-            "Pivot" => rng.Next(2) == 0 ? " spins at the line and" : " turns her defender at six metres and",
+            "Pivot" => rng.Next(2) == 0 ? " spins at the line and" : $" turns {Services.Gender.Possessive(male)} defender at six metres and",
             _ when shot.Distance >= 8.5f => rng.Next(2) == 0 ? " rises at nine metres and" : " unleashes from distance and",
-            _ => rng.Next(2) == 0 ? " breaks through the middle and" : " bursts past her marker and",
+            _ => rng.Next(2) == 0 ? " breaks through the middle and" : $" bursts past {Services.Gender.Possessive(male)} marker and",
         };
         string finish = rng.Next(3) switch { 0 => "finds the corner", 1 => "beats the keeper", _ => "buries it" };
         string pass = string.IsNullOrEmpty(assist) ? "" : $" Set up by {assist}.";

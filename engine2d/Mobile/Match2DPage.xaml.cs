@@ -259,6 +259,8 @@ public partial class Match2DPage : ContentPage, Session.IFullBleedPage
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
+        // A themed dialog is a page pushed over this one: the match goes on under it, so keep the court wired.
+        if (_dialogOver) return;
         _vm.Frame -= OnFrame;
         _board.Detach();
         _break.Hide();
@@ -302,6 +304,8 @@ public partial class Match2DPage : ContentPage, Session.IFullBleedPage
         {
             activity.RequestedOrientation = Android.Content.PM.ScreenOrientation.Portrait;
             SetSystemBars(activity, visible: true);
+            // Again when the activity is back in front: see MainActivity.OnWindowFocusChanged.
+            Infrastructure.SystemBars.RefreshInsets(activity);
         }
 #endif
     }
@@ -368,6 +372,7 @@ public partial class Match2DPage : ContentPage, Session.IFullBleedPage
     // order, and the change is made through the zone. Tapping the other side's panel does nothing.
 
     private SideRow? _picked;
+    private bool _dialogOver;
 
     private async void OnRosterTapped(object? sender, SelectionChangedEventArgs e)
     {
@@ -403,7 +408,11 @@ public partial class Match2DPage : ContentPage, Session.IFullBleedPage
         }
 
         if (!_vm.Substitute(off.Id, on.Id))
-            await this.ThemedAlertAsync(Loc.T("Substitution"), Loc.T("Not now — she has the ball, or a keeper can only replace a keeper."), Loc.T("OK"));
+        {
+            _dialogOver = true;
+            try { await this.ThemedAlertAsync(Loc.T("Substitution"), Loc.T("A keeper can only replace a keeper."), Loc.T("OK")); }
+            finally { _dialogOver = false; }
+        }
         PlayersLayer.Invalidate();
     }
 

@@ -256,6 +256,7 @@ public partial class Match2DViewModel : BaseViewModel
             int before = Match.Events.Count;
             Match.Tick();
             Record();
+            TryQueuedSub();
             _accumulator -= PhysicsMatch.Dt;
 
             // The manager's own time-out is something to watch, whatever the speed was.
@@ -307,6 +308,7 @@ public partial class Match2DViewModel : BaseViewModel
                 int before = Match.Events.Count;
                 Match.Tick();
                 Record();
+                TryQueuedSub();
                 EnteredExtraTime(before);
                 if (Match.Events.Skip(before).Any(e => IsKeyMoment(e.Kind))) _replayEnd = Math.Max(_replayEnd, _newest + (Speed >= 32 ? 15 : 30));
             }
@@ -492,6 +494,13 @@ public partial class Match2DViewModel : BaseViewModel
         };
     }
 
+    /// <summary>Keeper, left wing round to the pivot: the place played on the court, the own position on the bench. The seventh attacker is last.</summary>
+    private static int ListOrder(Agent a)
+    {
+        int place = Array.IndexOf(AwardsService.Positions, a.OnCourt ? a.Role : a.Player.Position);
+        return place < 0 ? AwardsService.Positions.Length : place;
+    }
+
     /// <summary>
     /// The side panels. Rebuilt when somebody changes places — on, off, suspended, hurt — and
     /// otherwise only their energy bars move, once a second.
@@ -507,7 +516,7 @@ public partial class Match2DViewModel : BaseViewModel
             list.Clear();
             foreach (var a in s.Squad
                          .OrderBy(a => a.OnCourt ? 0 : a.State == AgentState.Bench ? 1 : 2)
-                         .ThenBy(a => a.IsKeeperByTrade ? 0 : 1)
+                         .ThenBy(ListOrder)
                          .ThenBy(a => a.Player.ShirtNumber))
             {
                 var k = a.IsKeeperByTrade ? keeperKit : kit;
@@ -537,7 +546,7 @@ public partial class Match2DViewModel : BaseViewModel
 
     private void UpdateRow(SideRow row, Agent a)
     {
-        bool waiting = Match.Sides[a.Side].Changes.Any(c => c.Entering == a);
+        bool waiting = Match.Sides[a.Side].Changes.Any(c => c.Entering == a) || _queuedSub?.In == a.Id;
         row.Role = a.Role == PhysicsMatch.ExtraRole ? "7th" : a.OnCourt ? a.Role : a.Player.Position;
         row.Energy = (int)a.Energy;
         row.OnCourt = a.OnCourt;
@@ -548,6 +557,7 @@ public partial class Match2DViewModel : BaseViewModel
             AgentState.SentOff => "RED",
             AgentState.Injured => "INJ",
             AgentState.LeavingCourt => "OFF",
+            AgentState.OnCourt when _queuedSub?.Out == a.Id => "OFF",
             AgentState.Bench when waiting => "IN",
             _ => "",
         };
@@ -565,7 +575,7 @@ public partial class Match2DViewModel : BaseViewModel
         int margin = Match.Score[a.Side] - Match.Score[1 - a.Side];
         // Whoever has faced shots is in goal, as the saved report reads it.
         string? position = stat.Saves > 0 || stat.GoalsAgainst > 0 ? "GK" : a.Player.Position;
-        return (true, MatchRating.For(position, stat, margin, MatchRating.Scale.Physics2D));
+        return (true, MatchRating.For(position, stat, margin, MatchRating.Scale.Physics2D, a.Player.IsMale));
     }
 
 
@@ -574,7 +584,7 @@ public partial class Match2DViewModel : BaseViewModel
         var side = Match.Sides[UserSide];
         CourtPlayers.Clear();
         BenchPlayers.Clear();
-        foreach (var a in side.Squad.OrderBy(a => a.IsKeeper ? 0 : 1).ThenBy(a => a.Player.ShirtNumber))
+        foreach (var a in side.Squad.OrderBy(ListOrder).ThenBy(a => a.Player.ShirtNumber))
         {
             if (a.State == AgentState.Injured) continue;
             var row = new BenchRow(a.Id, a.Name, a.OnCourt ? (a.Role == PhysicsMatch.ExtraRole ? "7th" : a.Role) : a.Player.Position,
@@ -693,9 +703,40 @@ public partial class Match2DViewModel : BaseViewModel
     public bool Substitute(int outgoingId, int incomingId)
     {
         if (IsSkipping) return false;
+        // She has the ball: the change waits until she has passed or shot, then goes in as usual.
+        var squad = Match.Sides[UserSide].Squad;
+        var off = squad.FirstOrDefault(a => a.Id == outgoingId);
+        var on = squad.FirstOrDefault(a => a.Id == incomingId);
+        if (off != null && on != null && off.IsKeeper == on.IsKeeper && HoldsBallInPlay(off))
+        {
+            _queuedSub = (outgoingId, incomingId);
+            UpdateRosterEnergy();
+            return true;
+        }
         bool ok = Match.Apply(new SubstituteInput(outgoingId, incomingId));
         if (ok) { RefreshSquadLists(); RebuildRosters(); }
         return ok;
+    }
+
+    /// <summary>A change asked for while the one going off had the ball; null when there is none.</summary>
+    private (int Out, int In)? _queuedSub;
+
+    private bool HoldsBallInPlay(Agent a) => Match.Ball.Holder == a && Match.Phase == MatchPhase.Play;
+
+    /// <summary>
+    /// Puts the queued change in once she no longer has the ball. Through <see cref="PhysicsMatch.Apply"/>
+    /// at the step it goes in, so a replay does exactly what the phone did.
+    /// </summary>
+    private void TryQueuedSub()
+    {
+        if (_queuedSub is not { } sub) return;
+        var off = Match.Sides[UserSide].Squad.FirstOrDefault(a => a.Id == sub.Out);
+        if (off != null && HoldsBallInPlay(off)) return;
+        _queuedSub = null;
+        // Refused now (she went off hurt or sent off, the other one went on some other way): dropped.
+        Match.Apply(new SubstituteInput(sub.Out, sub.In));
+        RefreshSquadLists();
+        RebuildRosters();
     }
 
     /// <summary>

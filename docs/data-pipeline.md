@@ -1,6 +1,10 @@
 # Building a world from federation data
 
-Handball Manager ships 145 clubs and 2,698 players with real names, birthdates, positions,
+> **Written at version 2.0**, in August 2026, when the game had twelve countries, women's only. The 2026/27 season now has 553
+> clubs and almost 11,000 players in twenty-four countries, women's and men's. The figures below are
+> the original ones; the method is still the one in use.
+
+Handball Manager shipped 145 clubs and 2,698 players with real names, birthdates, positions,
 shirt numbers, heights, nationalities and head coaches, across twelve countries. Women's club
 handball has no equivalent of a football data provider, so all of it was assembled from national
 federations and the EHF, and almost none of it was offered as a download.

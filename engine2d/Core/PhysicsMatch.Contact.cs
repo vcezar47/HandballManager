@@ -235,7 +235,7 @@ public sealed partial class PhysicsMatch
             float pSuspension = _t.SuspensionShare * instruction * careful * (0.5f + d.Eff(d.Player.Aggression) / 20f)
                                 * (1.3f - 0.6f * discipline) * (1f + momentum) * (clear ? 2.5f : 1f);
 
-            if (clear && Rand() < _t.SevenMetreShare)
+            if ((clear && Rand() < _t.SevenMetreShare) || (!clear && _t.SevenMetreOnOpenPlay > 0f && Rand() < _t.SevenMetreOnOpenPlay))
             {
                 if (Rand() < pSuspension) Suspend(d);
                 AwardSevenMetre(c.Side);

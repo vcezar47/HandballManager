@@ -2,6 +2,40 @@
 
 Dated update history. Downloadable builds are on the [Releases](../../releases) page.
 
+## 6.2.1 — 24 December 2026 · First-summer bids
+
+* **Fixed**: in careers started in 6.2.0, other clubs hardly bid for your players in the first
+  summer window. They now make offers from the first day, in careers already under way too
+
+## 6.2.0 — December 2026 · Arenas, realistic money and cloud saves
+
+* **Arenas** (new careers): expand your hall stand by stand with extra rows, a new tier, family or
+  premium seats, set the ticket prices, or build a new arena and name it. The council, the bank and
+  your attendances decide how far you can go
+* **Realistic money** (new careers): star wages, club incomes and budgets closer to real handball,
+  sponsor bonuses for trophies, bigger European prizes, and clubs that can go into administration
+* **Cloud saves**: your three career slots on more than one device. Off until you turn them on
+* **Optional reminders** when your club has been waiting for you
+* **The Club tab** is now four groups of tiles
+* **Substitution lists in position order**, goalkeeper to pivot
+* **Birth dates**: 178 players now have their real one (new careers)
+* **Fixed**: changing the budgets just before closing the app could get an honest Weekly Challenge
+  run rejected
+* **Privacy policy** and account deletion page updated for cloud saves
+
+## 6.1.0 — December 2026 · Ratings and cup fixes
+
+Everything since 6.0.0 came out.
+
+* **Player ratings reviewed** for women and men (new careers)
+* **Men's clubs in the Weekly Challenge**, and the Country Battle draft takes turns between women
+  and men from January 2027
+* **A signing made during the season** starts level on playing time and morale, with no transfer
+  request carried over from the old club
+* **A gender filter** in player search, and a reminder on Home while youth prospects are unsigned
+* **Fixed**: the German men's cup could send beaten qualifiers into the quarter-finals
+* **Fixed**: the men's European Cup now shows its semi-finals and both legs of the final
+
 ## 6.0.0 — December 2026 · Men's handball
 
 Everything since 5.3.0.

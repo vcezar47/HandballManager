@@ -108,7 +108,10 @@ public sealed partial class PhysicsMatch
 
             // The screen never moves the match on while it waits for the manager.
             if (IsHalfTime) return $"the match waits at half-time (step {Steps}) and nobody started the second half";
-            if (AwaitingChoice) return $"the match waits for a seven-metre choice (step {Steps}) that never came";
+            // A phone can tick once while a choice is open (a time-out asked for then is granted on that tick), so the
+            // next recorded input being at a later step proves the match moved on; only a choice nobody ever made fails.
+            if (AwaitingChoice && !(next < inputs.Count && inputs[next].Step > Steps))
+                return $"the match waits for a seven-metre choice (step {Steps}) that never came";
             Tick();
         }
         return next < inputs.Count ? $"{inputs.Count - next} match inputs after the final whistle" : null;

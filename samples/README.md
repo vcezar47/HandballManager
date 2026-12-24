@@ -4,8 +4,9 @@ Two pieces of Handball Manager, lifted out of the engine and given their tests, 
 reader can see the actual code rather than only descriptions of it. The rest of the source is
 closed; **this directory is MIT licensed** (see [LICENSE](LICENSE)).
 
-They are extracts, not toys. The scheduling and allocation logic is what runs in the shipped
-game — what has been removed is the EF Core persistence, the competition metadata and the
+They are extracts, not toys. The scheduler is what runs in the shipped game; the allocator is the
+version that shipped until 4.0, when a third European competition changed the rules. What has been
+removed is the EF Core persistence, the competition metadata and the
 season calendar, none of which is interesting to read.
 
 | File | What it does |
@@ -31,9 +32,9 @@ which no fixture-counting test will ever catch. `TheExtraHomeGameIsNotAlwaysTheS
 that test.
 
 **The allocator** is the opposite shape: trivial-looking arithmetic where the requirement is
-the interesting part. Two competitions hold exactly 16 and 32 clubs, and that has to stay exact
+the interesting part. Two competitions held exactly 16 and 32 clubs, and that had to stay exact
 however the coefficient ranking moves and however many countries exist in the game. Writing it
-as a lookup table would pass every test on the twelve countries that ship today and break
+as a lookup table would have passed every test on the twelve countries of the time and broken
 silently on the thirteenth — a country missing from the table reads as a country with no
 European place, which is not an error, just a nation whose champion never gets a game. Written
 as bands plus a correction, the totals hold at any size, and the real consequence surfaces:

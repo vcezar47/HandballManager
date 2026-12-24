@@ -1,15 +1,18 @@
-# One core, three heads
+# One core, thin heads
 
-Handball Manager runs as a Windows desktop app, an Android app, and a Windows build of the
-mobile UI used for testing. All three are thin. Everything that decides anything lives in one
-project, `HandballManager.Core`, which references no UI framework at all.
+Handball Manager began as a Windows desktop app and is now a mobile game, with a small server behind
+its online modes. The apps are thin. Everything that decides anything lives in one project,
+`HandballManager.Core`, which references no UI framework at all.
 
 | Project | Lines | Files | Contents |
 |---|---:|---:|---|
-| `HandballManager.Core` | 36,400 | 130 | 26 services, 39 entity types, **and every view model** |
-| `HandballManager` | 14,100 | 91 | WPF views |
-| `HandballManager.Mobile` | 8,800 | 96 | MAUI views, session plumbing, Android packaging |
-| `HandballManager.Tests` | 5,400 | 24 | xUnit |
+| `HandballManager.Core` | 94,300 | 269 | The simulation, the 2D match engine, persistence, **and every view model** |
+| `HandballManager.Mobile` | 31,400 | 223 | MAUI views, the court renderer, session plumbing, Android packaging |
+| `HandballManager.Server` | 3,700 | 16 | Accounts, cloud saves, and the replays behind the online modes |
+| `HandballManager.Tests` | 35,900 | 162 | xUnit |
+| `HandballManager` | 14,300 | 91 | The original WPF views. Discontinued |
+
+Counted at 6.2.
 
 ## The decision that mattered
 
@@ -21,17 +24,18 @@ touch interface. That is the plan that produces two codebases which drift, becau
 is where most of the small decisions live: what "next match" means when the season is over,
 which button is disabled mid-simulation, what a split league's table shows.
 
-Instead, the view models moved into Core with the services, and both heads bind to the same
-objects. `HomeViewModel` is one class; the WPF window and the MAUI page are two different sets
-of markup over it. A feature is wired once. When European competitions were added, the entire
+Instead, the view models moved into Core with the services, and both heads bound to the same
+objects. `HomeViewModel` is one class; the WPF window and the MAUI page were two different sets
+of markup over it. A feature was wired once. When European competitions were added, the entire
 Champions League and European League implementation — services, view models, qualification
 logic — was written and tested before either UI existed, and adding it to mobile was one XAML
 page.
 
 The cost is real and worth naming: Core takes a dependency on `CommunityToolkit.Mvvm`, so it is
 not a pure domain library, and a "model layer" that contains `ObservableProperty` attributes
-will offend some readers. In exchange, two front ends stay in step with no synchronisation
-effort, and 36,000 of the 60,000 lines are covered by tests that never open a window.
+will offend some readers. In exchange, two front ends stayed in step with no synchronisation
+effort for as long as both were alive, and dropping the desktop one cost the game nothing. The
+server gained from it too: it references the same Core, so it can play a phone's run again.
 
 The split also made the test suite possible in its current form. Season-completion tests play
 an entire season by calling the same commands the buttons call — `AdvanceDay`, `SimulateMatch`,
@@ -42,11 +46,12 @@ rather than a headless approximation of them, because there is no separate headl
 
 EF Core 9 over SQLite. Each save slot is its own database file, selected by setting
 `HandballDbContext.DatabaseFileName` before the context is built, which is the whole of the
-three-slot save system — no export format, no serialisation layer, and a save is a file the
-player could copy.
+three-slot save system — no export format and no serialisation layer. Cloud saves, added in 6.2,
+needed none either: they send the same file, packed.
 
 The database is created with `EnsureCreated`, not migrations. That was the right call for a
-single-player game with no server and no schema authority, and it has one consequence that has
+save that lives on a phone with no schema authority (the server's own database does use
+migrations), and it has one consequence that has
 to be handled forever: **a save file keeps the schema it was born with.** A table added to the
 model after release simply does not exist in an older save, and querying it throws "no such
 table" rather than returning nothing.
@@ -60,10 +65,11 @@ faced" rather than as a bogus 100% save percentage.
 ## What a simulated day is
 
 The engine advances the world one day at a time. On any date it plays every fixture in every
-competition in the game — not just the player's — then ages and trains ~2,700 players, runs the
+competition in the game — not just the player's — then ages and trains up to 11,000 players, runs the
 AI transfer market, pays wages, sells tickets, and writes the news and statistics behind all of
-it. Twelve domestic leagues, twelve cups, five supercups and two European competitions are all
-live at once, so a Tuesday in October is a real amount of work. What that costs, and what it
+it. In a career with both the women's and the men's game, some forty-five leagues with their cups and
+super cups and six European competitions are live at once, so a Tuesday in October is a real amount
+of work. What that costs, and what it
 cost before it was profiled, is in [Making a career fast](performance.md).
 
 One structural rule came out of that: a single `DbContext` is shared for the session, so
@@ -75,9 +81,9 @@ work; the simulation is behind a gate.
 
 ## Competition shape is data
 
-Twelve countries do not play the same sport, administratively. Montenegro's eight clubs meet
-three times. Slovenia's thirteen meet once — with a bye every round — then split into two groups
-that carry points down by finishing position. Türkiye splits and carries each club's points in
+Twenty-four countries do not play the same sport, administratively. In the women's 2025/26 season
+Montenegro's eight clubs met three times, and Slovenia's thirteen met once, with a bye every round,
+then split into two groups that carried points down by finishing position. Türkiye splits and carries each club's points in
 full, so a group table where a club that won nine of twelve finishes second is correct. Poland
 pays three points for a win and sends every drawn match to a shoot-out that leaves the scoreline
 a draw. Sweden's play-offs are best-of-five and its cup quarter-finals are two-legged on

@@ -17,7 +17,9 @@ public sealed record MatchSetup(
     Tuning? Tuning = null,
     string VenueName = "",
     int Attendance = 0,
-    int UserSide = -1);
+    int UserSide = -1,
+    bool NoInjuries = false,
+    TieRules? Tie = null);
 
 public enum MatchPhase { Restart, Play, HalfTime, FullTime, Timeout }
 
@@ -154,7 +156,7 @@ public sealed partial class PhysicsMatch : IPlayedMatch
     public PhysicsMatch(MatchSetup setup, int seed)
     {
         Setup = setup;
-        _t = setup.Tuning ?? Tuning.Default;
+        _t = setup.Tuning ?? Tuning.For(setup.Home);
         _rng = new Random(seed);
 
         Sides[0] = BuildSide(0, setup.Home, setup.HomeSquad, setup.HomeTactics, setup.HomeAdvantage);
@@ -196,7 +198,7 @@ public sealed partial class PhysicsMatch : IPlayedMatch
         float chemistry = (float)TeamIntangibles.ChemistryFactor(team.Chemistry);
         // The crowd lifts the whole side, but spread over every attribute of every player it
         // compounds, so the quick sim's home advantage is taken at seventy per cent strength here.
-        float crowd = (float)Math.Clamp(1.0 + (homeAdvantage - 1.0) * 0.7, 0.9, 1.15);
+        float crowd = (float)Math.Clamp(1.0 + (homeAdvantage - 1.0) * _t.HomeCrowdWeight, 0.9, 1.15);
 
         // Nobody plays to exactly their level every time. A side has its day or does not, a
         // keeper more than anyone — and without that the better team would win every match.
@@ -337,7 +339,7 @@ public sealed partial class PhysicsMatch : IPlayedMatch
         }
 
         UpdateEnergy();
-        RollInjuries();
+        if (!Setup.NoInjuries) RollInjuries();
         Coach(Sides[0]);
         Coach(Sides[1]);
         if (_tick % 300 == 0) UpdateSpirit();
@@ -355,7 +357,8 @@ public sealed partial class PhysicsMatch : IPlayedMatch
     public int Period { get; private set; } = 1;
     public bool IsExtraTime => Period > 2;
     private float PeriodEnd => Period switch { 1 => 1800f, 2 => 3600f, 3 => 3900f, 4 => 4200f, 5 => 4500f, _ => 4800f };
-    private bool Level => Score[0] == Score[1];
+    /// <summary>The tie still undecided: level on the night, or on aggregate in a second leg.</summary>
+    private bool Level => Setup.Tie?.IsLevel(Score[0], Score[1]) ?? Score[0] == Score[1];
 
     private void EndPeriod()
     {
@@ -366,16 +369,17 @@ public sealed partial class PhysicsMatch : IPlayedMatch
                 Phase = MatchPhase.HalfTime;
                 Emit(EventKind.HalfTime, -1, null);
                 return;
+            case 2 when Setup is { IsKnockout: true, Tie.NoExtraTime: true } && Level:
+            case 6 when Level:
+                Shootout();
+                EndMatch();
+                return;
             case 2 or 4 when Setup.IsKnockout && Level:
                 Emit(EventKind.ExtraTime, -1, null);
                 NextPeriod(Period + 1);
                 return;
             case 3 or 5:
                 NextPeriod(Period + 1);
-                return;
-            case 6 when Level:
-                Shootout();
-                EndMatch();
                 return;
             default:
                 EndMatch();
@@ -459,6 +463,7 @@ public sealed partial class PhysicsMatch : IPlayedMatch
     int IPlayedMatch.AwayScore => Score[1];
     int IPlayedMatch.HomeShootoutScore => ShootoutScore[0];
     int IPlayedMatch.AwayShootoutScore => ShootoutScore[1];
+    bool IPlayedMatch.WentToExtraTime => IsExtraTime;
     string IPlayedMatch.VenueName => Setup.VenueName;
     int IPlayedMatch.Attendance => Setup.Attendance;
     IReadOnlyDictionary<int, MatchPlayerStat> IPlayedMatch.Stats => Stats;
@@ -909,7 +914,7 @@ public sealed partial class PhysicsMatch : IPlayedMatch
         var stat = EnsureStat(offender);
         stat.TwoMinutes++;
 
-        if (offender.Suspensions >= 3)
+        if (offender.Suspensions >= 3 || (_t.DirectRedShare > 0f && Rand() < _t.DirectRedShare))
         {
             stat.RedCards = 1;
             Emit(EventKind.RedCard, offender.Side, offender);

@@ -1,13 +1,14 @@
 # The 2D match engine
 
-The engine that plays a manager's own matches in Handball Manager 5.0, published as it ships.
-About 10,100 lines of C#: the simulation in [`Core/`](Core/), the court renderer and match screen
+The engine that plays a manager's own matches in Handball Manager, women's and men's, published as it
+ships in 6.2. About 10,800 lines of C#: the simulation in [`Core/`](Core/), the court renderer and match screen
 in [`Mobile/`](Mobile/), and the tests that hold it to the rest of the game in [`Tests/`](Tests/).
 
 > **Source-visible, not open source.** This folder is here to be read. It is not licensed for
 > reuse — see [LICENSE](LICENSE). It also does not build on its own: it uses the game's domain
-> model (`Team`, `Player`, `SquadSelection`, `MatchTactics`) and four small services
-> (`MatchRating`, `TeamIntangibles`, `ManagerEffects`, `ConditionService`) from the closed core.
+> model (`Team`, `Player`, `SquadSelection`, `MatchTactics`) and a few small services
+> (`MatchRating`, `TeamIntangibles`, `ManagerEffects`, `ConditionService` and others) from the
+> closed core.
 > The full source is available to reviewers on request.
 
 ## What it is
@@ -42,7 +43,7 @@ minutes for a late arm — comes out of geometry and attributes meeting on the c
 | [`PhysicsMatch.Coach.cs`](Core/PhysicsMatch.Coach.cs) | The AI bench |
 | [`PhysicsMatch.Inputs.cs`](Core/PhysicsMatch.Inputs.cs), [`MatchInput.cs`](Core/MatchInput.cs) | The one way in for the bench: every decision, stamped with the tick it was made on, so a match can be played again from its inputs |
 | [`Vec.cs`](Core/Vec.cs), [`DetMath.cs`](Core/DetMath.cs) | Vector arithmetic and the transcendental functions, written so every device computes the same bits |
-| [`Tuning.cs`](Core/Tuning.cs) | Every physical constant the engine is calibrated with, as an instance so a calibration run can try a variant beside the default |
+| [`Tuning.cs`](Core/Tuning.cs) | Every physical constant the engine is calibrated with, women's and men's, as an instance so a calibration run can try a variant beside the default |
 | [`Match2DViewModel.cs`](Core/Match2DViewModel.cs) | The match screen: speeds, the replay of key moments at 16× and 32×, the feed, the bench controls |
 | [`CourtView.cs`](Mobile/CourtView.cs), [`PlayersDrawable.cs`](Mobile/PlayersDrawable.cs) | The court and the players, drawn with `Microsoft.Maui.Graphics`, interpolated between ticks |
 | [`ScoreboardStyle.cs`](Core/ScoreboardStyle.cs), [`TeamCodes.cs`](Core/TeamCodes.cs) | Each competition's TV-style scoreboard — four shapes, a palette per league, cup and supercup, the EHF's own — and the three-letter codes on it |
@@ -67,6 +68,22 @@ physics is pinned there by a test (`TheEngineStaysCalibrated`). Over 300 matches
 | Keeper saves, of shots on target | about 30–35% | 33% |
 | Seven-metres scored / saved | about 74% / 20% | 74% / 21% |
 | Two-minute suspensions per team | 2–4 | 2.6 |
+
+The men's game has its own tuning (`Tuning.Men`): a bigger ball thrown harder and passed faster,
+which a keeper has less time to read. It was set in 160-match runs of the German league's clubs
+against the real Bundesliga, and each other league shifts the shot speed to its own scoring level:
+
+| per match | real men's Bundesliga | 2D engine |
+|---|---:|---:|
+| Goals | 59.3 | 59.7 |
+| Winning margin | 4.7 | 5.0 |
+| Home wins | 54.8% | 56% |
+| Keeper saves, of shots on target | 27.2% | 25.4% |
+| Seven-metres per team / scored | 4.25 / 75% | 4.5 / 77% |
+| Two-minute suspensions per team | 2.95 | 3.0 |
+
+Known gaps: teams attack more often than the real ones (61 times a match against about 56) and lose
+the ball more (11.6 times against 9).
 
 The harder target was the curve, not the averages: the home side's share of the points at every
 gap in squad strength. The physics matched the averages early and the curve only late. The

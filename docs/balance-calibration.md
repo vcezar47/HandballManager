@@ -1,5 +1,9 @@
 # Levelling twelve leagues against each other
 
+> **Written at version 2.0**, in August 2026, when the game had twelve countries, women's only. Leagues added later were
+> pitched against these the same way. The men's leagues, added in 6.0, were levelled on real 2026/27
+> European results and league tables instead.
+
 Every club in the game has real players with rated attributes, and those ratings were assigned
 country by country as each league went in. That produces twelve internally sensible leagues with
 no agreed scale between them. A 15 in Croatia and a 15 in France were set by different judgement

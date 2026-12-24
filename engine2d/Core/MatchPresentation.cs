@@ -21,7 +21,7 @@ public sealed record CourtTheme(string Surround, string Floor, string GoalArea, 
     /// <summary>European Cup: midnight navy with electric blue, as the app's EC skin.</summary>
     public static CourtTheme EuropeanCup { get; } = new("#081228", "#0F2042", "#1A56B8", "#FFFFFF", "#1E78FF", "#1E78FF");
 
-    public static CourtTheme For(string competition) => competition switch
+    public static CourtTheme For(string competition) => LeagueService.EuropeanTier(competition) switch
     {
         LeagueService.ChampionsLeagueCompetition => ChampionsLeague,
         LeagueService.EuropeanLeagueCompetition => EuropeanLeague,
@@ -46,7 +46,7 @@ public sealed record MatchPresentation(string Competition, string Logo, CourtThe
     /// The crest the scoreboard carries. The EHF boards show the emblem alone, without the
     /// wordmark the centre-circle crest has; everything else uses the competition's crest.
     /// </summary>
-    public string BoardCrest => Competition switch
+    public string BoardCrest => LeagueService.EuropeanTier(Competition) switch
     {
         LeagueService.ChampionsLeagueCompetition => "ehf_champions_league_crest.png",
         LeagueService.EuropeanLeagueCompetition => "ehf_european_league_crest.png",
